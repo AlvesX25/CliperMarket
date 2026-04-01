@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CliperMarket – Clipes Virais Criados por IA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://upload-widget.cloudinary.com/latest/global/all.js" type="text/javascript"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .glass-effect {
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .glass-hover {
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.320, 1);
+        }
+
+        .glass-hover:hover {
+            background: rgba(15, 23, 42, 0.7);
+            border-color: rgba(148, 163, 184, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .soft-shadow {
+            box-shadow: 0 8px 32px rgba(15, 23, 42, 0.1);
+        }
+
+        .soft-shadow-hover {
+            box-shadow: 0 20px 64px rgba(15, 23, 42, 0.2);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .button-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.320, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .button-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 12px 48px rgba(59, 130, 246, 0.3);
+        }
+
+        .button-primary:active {
+            transform: scale(0.98);
+        }
+
+        .input-field {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            background: rgba(30, 41, 59, 0.8);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .input-field::placeholder {
+            color: rgba(148, 163, 184, 0.5);
+        }
+
+        .fade-in {
+            opacity: 0;
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .video-container {
+            aspect-ratio: 16 / 9;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid rgba(148, 163, 184, 0.1);
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .status-processing {
+            background: rgba(59, 130, 246, 0.1);
+            color: #60a5fa;
+        }
+
+        .status-success {
+            background: rgba(34, 197, 94, 0.1);
+            color: #86efac;
+        }
+
+        .status-error {
+            background: rgba(239, 68, 68, 0.1);
+            color: #fca5a5;
+        }
+
+        .feature-card {
+            padding: 24px;
+            border-radius: 12px;
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            background: rgba(30, 41, 59, 0.6);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="glass-effect fixed top-0 w-full z-50 border-b">
+        <div class="max-w-7xl mx-auto px-6 py-4 lg:py-5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-white tracking-tight">CliperMarket</h1>
+                <p class="text-xs text-slate-400">Clipes Virais com IA</p>
+                </div>
+            </div>
+            <div class="hidden md:flex items-center gap-2 text-slate-400 text-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+                <span>Potenciado por Gemini AI</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-32 pb-24 px-6">
+        <div class="max-w-7xl mx-auto">
+            <!-- Hero Section -->
+            <section class="text-center mb-32 fade-in" style="animation-delay: 0.1s;">
+                <h2 class="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 tracking-tight leading-tight">
+                    Transforme Seus Vídeos em<br>
+                    <span class="text-gradient">Momentos Virais</span>
+                </h2>
+                <p class="text-lg text-slate-400 max-w-2xl mx-auto mb-12">
+                    Análise com IA identifica automaticamente os segmentos mais envolventes do seu vídeo. Obtenha clipes prontos para compartilhar em segundos.
+                </p>
+            </section>
+
+            <!-- Main Bento Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 auto-rows-max mb-24 fade-in" style="animation-delay: 0.2s;">
+                <!-- Upload Card - Tall -->
+                <div class="lg:col-span-1 lg:row-span-2">
+                    <div class="glass-effect glass-hover rounded-2xl p-8 h-full soft-shadow soft-shadow-hover">
+                        <div class="flex items-center gap-3 mb-8">
+                            <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-500/20 to-blue-600/20 flex items-center justify-center">
+                                <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-white">Fazer Upload de Vídeo</h3>
+                        </div>
+
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-3">
+                                    Chave de API Gemini
+                                </label>
+                                <input 
+                                    id="apiKey" 
+                                    type="password" 
+                                    placeholder="sk-..." 
+                                    class="w-full px-4 py-3 rounded-lg input-field text-sm"
+                                />
+                                <p class="text-xs text-slate-500 mt-2">Sua chave permanece privada e nunca é armazenada</p>
+                            </div>
+
+                            <div class="relative h-24 rounded-xl border-2 border-dashed border-slate-700 hover:border-blue-500/50 transition-colors flex items-center justify-center cursor-pointer group" id="dropZone">
+                                <input id="upload_widget" type="hidden" />
+                                <div class="text-center group-hover:opacity-80 transition-opacity">
+                                    <svg class="w-8 h-8 text-slate-500 mx-auto mb-2 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                                    </svg>
+                                    <p class="text-sm text-slate-400">Clique para fazer upload</p>
+                                </div>
+                            </div>
+
+                            <button 
+                                id="uploadButton"
+                                class="w-full button-primary px-6 py-3 rounded-lg flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                                </svg>
+                                <span>Selecionar Vídeo</span>
+                            </button>
+
+                            <div id="processStatus" class="hidden">
+                                <div class="status-badge status-processing">
+                                    <div class="loading-spinner" style="width: 16px; height: 16px; border-width: 2px;"></div>
+                                    <span id="statusText">Processing...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Video Preview - Wide -->
+                <div class="lg:col-span-2">
+                    <div class="glass-effect glass-hover rounded-2xl p-8 soft-shadow soft-shadow-hover h-full flex flex-col">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-purple-500/20 to-pink-600/20 flex items-center justify-center">
+                                <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-white">Pré-visualização do Momento Viral</h3>
+                        </div>
+                        <div class="flex-1 rounded-xl overflow-hidden video-container mb-6">
+                            <video id="video" controls class="w-full h-full object-cover"></video>
+                        </div>
+                        <div class="text-sm text-slate-400">
+                            <p>Seu clipe otimizado com IA aparecerá aqui</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Features - Two Wide Cards -->
+                <div class="lg:col-span-2 feature-card fade-in" style="animation-delay: 0.3s;">
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-green-500/20 to-emerald-600/20 flex items-center justify-center flex-shrink-0 mt-1">
+                            <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-bold text-white mb-2">Análise Inteligente com IA</h4>
+                            <p class="text-sm text-slate-400">Nosso mecanismo de IA Gemini analisa cada quadro para encontrar os momentos mais envolventes de seus vídeos.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-1 feature-card fade-in" style="animation-delay: 0.4s;">
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500/20 to-cyan-600/20 flex items-center justify-center flex-shrink-0 mt-1">
+                            <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-bold text-white mb-2">Rápido como Raio</h4>
+                            <p class="text-sm text-slate-400">Obtenha seus clipes prontos em segundos.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Features -->
+                <div class="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-6 fade-in" style="animation-delay: 0.5s;">
+                    <div class="feature-card">
+                        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-orange-500/20 to-red-600/20 flex items-center justify-center mb-4">
+                            <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
+                            </svg>
+                        </div>
+                        <h4 class="font-bold text-white mb-2">Melhor Segmento</h4>
+                        <p class="text-sm text-slate-400">IA detecta automaticamente o momento de pico de engajamento</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-indigo-500/20 to-blue-600/20 flex items-center justify-center mb-4">
+                            <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <h4 class="font-bold text-white mb-2">Duração Perfeita</h4>
+                        <p class="text-sm text-slate-400">Otimizado para redes sociais (30-60 segundos)</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-pink-500/20 to-rose-600/20 flex items-center justify-center mb-4">
+                            <svg class="w-5 h-5 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                            </svg>
+                        </div>
+                        <h4 class="font-bold text-white mb-2">Pronto para Compartilhar</h4>
+                        <p class="text-sm text-slate-400">Baixe e compartilhe instantaneamente</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CTA Section -->
+            <section class="text-center fade-in" style="animation-delay: 0.6s;">
+                <p class="text-slate-400 text-sm mb-2">Construído com tecnologia de ponta</p>
+                <p class="text-slate-500 text-xs">© 2024 CliperMarket. Todos os direitos reservados.</p>
+            </section>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // DOM Elements
+        const el = {
+            video: document.getElementById('video'),
+            apiKey: document.getElementById('apiKey'),
+            uploadButton: document.getElementById('uploadButton'),
+            dropZone: document.getElementById('dropZone'),
+            processStatus: document.getElementById('processStatus'),
+            statusText: document.getElementById('statusText')
+        };
+
+        // App State
+        const app = {
+            transcriptionUrl: '',
+            public_Id: '',
+            isProcessing: false,
+
+            showStatus: (message, type) => {
+                el.statusText.textContent = message;
+                el.processStatus.classList.remove('status-processing', 'status-success', 'status-error');
+                el.processStatus.classList.add(`status-${type}`);
+                el.processStatus.classList.toggle('hidden', type === 'hidden');
+            },
+
+            waitForTranscript: async () => {
+                const maxAttempts = 30;
+                const delayMs = 1000;
+
+                for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+                    try {
+                        const url = `https://res.cloudinary.com/${app.public_Id}/raw/upload/v${app.transcriptionUrl.split('v')[1]}.transcrip`;
+                        const response = await fetch(url);
+
+                        if (response.ok) {
+                            console.log(`✓ Transcrição encontrada na tentativa ${attempt}`);
+                            app.showStatus(`Processando seu clipe viral...`, 'processing');
+                            return await response.text();
+                        }
+
+                        app.showStatus(`Processando... (${attempt}/${maxAttempts})`, 'processing');
+
+                        if (attempt < maxAttempts) {
+                            await new Promise(resolve => setTimeout(resolve, delayMs));
+                        }
+                    } catch (error) {
+                        console.error(`Erro na tentativa ${attempt}:`, error);
+                        if (attempt < maxAttempts) {
+                            await new Promise(resolve => setTimeout(resolve, delayMs));
+                        }
+                    }
+                }
+
+                throw new Error('Transcrição não disponível após 30 tentativas');
+            },
+
+            getTranscript: async () => {
+                const response = await fetch(app.transcriptionUrl);
+                return response.text();
+            },
+
+            getViralmoment: async () => {
+                const transcription = await app.getTranscript();
+                const model = 'gemini-2.5-flash';
+                const endpointGemini = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+
+                const prompt = `
+                Role: Você é um editor de vídeos profissional especializado em conteúdo viral.
+                Task: Analise a transcrição abaixo e identifique o segmento mais envolvente, engraçado ou surpreendente.
+                Constraints:
+                1. Duração: mínimo 30 segundos, máximo 60 segundos.
+                2. Formato: Retorne APENAS a string de início e fim para cloudinary. formato: so_<segundos_iniciais>,eo_<segundos_finais>
+                3. Exemplos: "so_10,eo_20" ou "so_12.5,eo_45.2"
+                4. CRÍTICO: Não use markdown, não use aspas, não explique. Retorne APENAS a string bruta.
+                Transcrição: ${transcription}
+                `;
+
+                const headers = {
+                    'x-goog-api-key': el.apiKey.value,
+                    'Content-Type': 'application/json'
+                };
+
+                const contents = [{
+                    parts: [{ text: prompt }]
+                }];
+
+                let retries = 3;
+                while (retries > 0) {
+                    try {
+                        const response = await fetch(endpointGemini, {
+                            method: 'POST',
+                            headers: headers,
+                            body: JSON.stringify({ contents })
+                        });
+
+                        if (response.ok) {
+                            const data = await response.json();
+                            const rawText = data.candidates[0].content.parts[0].text.trim();
+                            return rawText.replace(/```/g, '').replace(/json/g, '').trim();
+                        } else {
+                            throw new Error(`HTTP ${response.status}`);
+                        }
+                    } catch (error) {
+                        console.error('Erro na tentativa:', error);
+                        retries--;
+                        if (retries > 0) {
+                            await new Promise(resolve => setTimeout(resolve, 1000));
+                        } else {
+                            throw error;
+                        }
+                    }
+                }
+            },
+
+            processVideo: async (publicId) => {
+                try {
+                    app.isProcessing = true;
+                    el.uploadButton.disabled = true;
+                    app.public_Id = publicId;
+
+                    app.showStatus('Aguardando transcrição...', 'processing');
+                    const isReady = await app.waitForTranscript();
+                    
+                    if (!isReady) {
+                        throw new Error('Erro ao buscar transcrição');
+                    }
+
+                    app.showStatus('Identificando momento viral...', 'processing');
+                    const viralmoment = await app.getViralmoment();
+                    
+                    const config = {
+                        cloud_name: 'dfqz29jwx',
+                        upload_preset: 'upload_nlw'
+                    };
+
+                    const videoUrl = `https://res.cloudinary.com/${config.cloud_name}/video/upload/${viralmoment}/${publicId}.mp4`;
+                    el.video.setAttribute('src', videoUrl);
+
+                    app.showStatus('Clipe pronto!', 'success');
+                    setTimeout(() => el.processStatus.classList.add('hidden'), 3000);
+
+                    console.log('URL do momento viral:', videoUrl);
+
+                    // Animate video appearance
+                    gsap.fromTo('#video', 
+                        { opacity: 0, scale: 0.95 },
+                        { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out' }
+                    );
+
+                } catch (error) {
+                    console.error('Erro ao processar vídeo:', error);
+                    app.showStatus('Erro ao processar. Tente novamente.', 'error');
+                    el.uploadButton.disabled = false;
+                } finally {
+                    app.isProcessing = false;
+                }
+            }
+        };
+
+        // Cloudinary Widget
+        const config = {
+            cloud_name: 'dfqz29jwx',
+            upload_preset: 'upload_nlw'
+        };
+
+        const myWidget = cloudinary.createUploadWidget(
+            config,
+            async (error, result) => {
+                if (!error && result && result.event === "success") {
+                    console.log('Upload completo:', result.info);
+                    await app.processVideo(result.info.public_id);
+                }
+            }
+        );
+
+        // Event Listeners
+        el.uploadButton.addEventListener('click', () => {
+            if (!el.apiKey.value.trim()) {
+                el.apiKey.focus();
+                el.apiKey.style.borderColor = '#ef4444';
+                setTimeout(() => el.apiKey.style.borderColor = '', 2000);
+                return;
+            }
+            myWidget.open();
+        });
+
+        // Drag and drop
+        el.dropZone.addEventListener('click', el.uploadButton.click.bind(el.uploadButton));
+
+        el.dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            el.dropZone.style.borderColor = '#3b82f6';
+            el.dropZone.style.backgroundColor = 'rgba(59, 130, 246, 0.05)';
+        });
+
+        el.dropZone.addEventListener('dragleave', () => {
+            el.dropZone.style.borderColor = '';
+            el.dropZone.style.backgroundColor = '';
+        });
+
+        el.dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            el.dropZone.style.borderColor = '';
+            el.dropZone.style.backgroundColor = '';
+            el.uploadButton.click();
+        });
+
+        // Animações ao carregar
+        gsap.registerEffect({
+            name: 'fadeInUp',
+            effect: (targets, config) => {
+                return gsap.to(targets, {
+                    duration: config.duration || 0.6,
+                    opacity: 1,
+                    y: 0,
+                    ease: 'power2.out',
+                    stagger: config.stagger || 0.1
+                });
+            },
+            defaults: { duration: 0.6 }
+        });
+
+        // Animações de scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !entry.target.classList.contains('animated')) {
+                    entry.target.classList.add('animated');
+                    gsap.to(entry.target, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' });
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.feature-card').forEach(card => {
+            card.style.opacity = 0;
+            card.style.transform = 'translateY(20px)';
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>
